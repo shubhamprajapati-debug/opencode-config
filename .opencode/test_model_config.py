@@ -106,7 +106,7 @@ class BuildPlanTests(unittest.TestCase):
         self.assertEqual(model_config.DEFAULT_PRESET, "free")
         mapping = model_config.PRESETS["free"]
         self.assertTrue(all(m.startswith("opencode/") for m in mapping.values()))
-        self.assertNotEqual(mapping["reviewer"].split("#")[0], mapping["sec_reviewer"].split("#")[0])
+        self.assertNotEqual(mapping["lead"].split("#")[0], mapping["reviewer"].split("#")[0])
 
     def test_role_and_agent_overrides_take_precedence(self):
         with tempfile.TemporaryDirectory() as tmp:

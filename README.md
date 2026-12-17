@@ -49,16 +49,16 @@ Prerequisites for remote GitHub PR reviews:
 
 ## Model Configuration
 
-All 8 agents default to verified `$0` free models (`free` preset) tuned for speed and cross-family accuracy:
+All 8 agents default to verified `$0` free models (`free` preset) using the battle-tested routing and cross-family review lineup:
 
 | Role | Agents | Default Free Model |
 |---|---|---|
-| `lead` | `pr-review-lead` | `opencode/flint-v1.1-free` |
+| `lead` | `pr-review-lead` | `opencode/mimo-v2.6-flash-free` |
 | `scout` | `pr-review-scout` | `opencode/mimo-v2.6-flash-free` |
 | `merger` | `pr-standards-merger` | `opencode/mimo-v2.6-flash-free` |
-| `fast_reviewer` | `pr-standards-reviewer-perf`, `pr-standards-reviewer-ref` | `opencode/muse-ember-1.1-free#low` |
-| `reviewer` | `pr-standards-reviewer-func`, `standards-reviewer` | `opencode/muse-ember-1.1-free#high` |
-| `sec_reviewer` | `pr-standards-reviewer-sec` | `opencode/tidepool-alpha-free#high` |
+| `fast_reviewer` | `pr-standards-reviewer-perf`, `pr-standards-reviewer-ref` | `opencode/nemotron-3.5-super-vl-free#low` |
+| `reviewer` | `pr-standards-reviewer-func`, `standards-reviewer` | `opencode/nemotron-3.5-super-vl-free#medium` |
+| `sec_reviewer` | `pr-standards-reviewer-sec` | `opencode/nemotron-3.5-super-vl-free#high` |
 
 Switch presets or override individual roles anytime:
 

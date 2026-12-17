@@ -104,7 +104,15 @@ DEFAULT_PRESET = "free"
 
 PRESETS = {
     "free": {
-        "lead": "opencode/flint-v1.1-free",
+        "lead": "opencode/mimo-v2.6-flash-free",
+        "scout": "opencode/mimo-v2.6-flash-free",
+        "merger": "opencode/mimo-v2.6-flash-free",
+        "fast_reviewer": "opencode/nemotron-3.5-super-vl-free#low",
+        "reviewer": "opencode/nemotron-3.5-super-vl-free#medium",
+        "sec_reviewer": "opencode/nemotron-3.5-super-vl-free#high",
+    },
+    "free-muse": {
+        "lead": "opencode/mimo-v2.6-flash-free",
         "scout": "opencode/mimo-v2.6-flash-free",
         "merger": "opencode/mimo-v2.6-flash-free",
         "fast_reviewer": "opencode/muse-ember-1.1-free#low",
