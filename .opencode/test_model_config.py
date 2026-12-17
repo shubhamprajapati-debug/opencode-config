@@ -123,6 +123,12 @@ class BuildPlanTests(unittest.TestCase):
         self.assertEqual(by_agent["pr-review-lead"], "google/gemini-3.8-flash#low")
         self.assertEqual(by_agent["pr-standards-reviewer-sec"], "google/gemini-4-neon#high")
 
+    def test_free_rotation_pools_are_disjoint_and_detectable(self):
+        pool_a = set(model_config.PRESETS["free"].values())
+        pool_b = set(model_config.PRESETS["free-muse"].values())
+        self.assertTrue(pool_a.isdisjoint(pool_b))
+        self.assertEqual(model_config.detect_active_preset(), "free")
+
 
 if __name__ == "__main__":
     unittest.main()

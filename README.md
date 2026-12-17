@@ -65,8 +65,10 @@ Switch presets or override individual roles anytime:
 ```sh
 python3 .opencode/model_config.py status
 python3 .opencode/model_config.py presets
-python3 .opencode/model_config.py apply                        # default 100% $0 free preset
-python3 .opencode/model_config.py apply --preset free-gemma    # $0 Google Gemma 4 + OpenCode mix
+python3 .opencode/model_config.py apply                        # default $0 Pool A (MiMo + Nemotron)
+python3 .opencode/model_config.py rotate                       # instant $0 quota rotation (free -> free-muse -> free-gemma)
+python3 .opencode/model_config.py apply --preset free-muse     # $0 Pool B (Flint + Hy4 + Muse Ember + Tidepool)
+python3 .opencode/model_config.py apply --preset free-gemma    # $0 Pool C (Google Gemma 4 + Tidepool)
 python3 .opencode/model_config.py apply --preset hybrid        # Paid Gemini + Free OpenCode mix
 python3 .opencode/model_config.py apply --preset triad         # Copilot + Gemini + Free mix
 python3 .opencode/model_config.py apply --preset inherit       # Inherit active session model

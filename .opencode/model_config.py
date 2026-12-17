@@ -8,6 +8,8 @@ routing, scouting, merging, and parallel perf/refactor scans.
     python3 .opencode/model_config.py status
     python3 .opencode/model_config.py presets
     python3 .opencode/model_config.py apply
+    python3 .opencode/model_config.py rotate
+    python3 .opencode/model_config.py apply --preset free-muse
     python3 .opencode/model_config.py apply --preset free-gemma
     python3 .opencode/model_config.py apply --preset hybrid
     python3 .opencode/model_config.py apply --preset triad
@@ -112,9 +114,9 @@ PRESETS = {
         "sec_reviewer": "opencode/nemotron-3.5-super-vl-free#high",
     },
     "free-muse": {
-        "lead": "opencode/mimo-v2.6-flash-free",
-        "scout": "opencode/mimo-v2.6-flash-free",
-        "merger": "opencode/mimo-v2.6-flash-free",
+        "lead": "opencode/flint-v1.1-free",
+        "scout": "opencode/flint-v1.1-free",
+        "merger": "opencode/hy4-flash-free#none",
         "fast_reviewer": "opencode/muse-ember-1.1-free#low",
         "reviewer": "opencode/muse-ember-1.1-free#high",
         "sec_reviewer": "opencode/tidepool-alpha-free#high",
@@ -344,6 +346,37 @@ def cmd_apply(args):
         "would change" if args.dry else "updated", args.preset))
 
 
+FREE_ROTATION_POOLS = ("free", "free-muse", "free-gemma")
+
+
+def detect_active_preset(dirs=AGENT_DIRS):
+    files = discover_agent_files(dirs)
+    if not files:
+        return DEFAULT_PRESET
+    current = {}
+    for agent, path in files:
+        with open(path, encoding="utf-8") as fh:
+            current[agent] = read_frontmatter_model(fh.read())
+    for preset in FREE_ROTATION_POOLS + tuple(p for p in PRESETS if p not in FREE_ROTATION_POOLS):
+        expected = {a: t for a, _r, _p, t in build_plan(preset, dirs=dirs)}
+        if all(current.get(a) == expected.get(a) for a in current):
+            return preset
+    return None
+
+
+def cmd_rotate(args):
+    cur = detect_active_preset()
+    if cur in FREE_ROTATION_POOLS:
+        idx = (FREE_ROTATION_POOLS.index(cur) + 1) % len(FREE_ROTATION_POOLS)
+    else:
+        idx = 0
+    nxt = FREE_ROTATION_POOLS[idx]
+    print("ROTATE FREE POOL: %s -> %s (pools: %s)" % (
+        cur or "custom", nxt, " -> ".join(FREE_ROTATION_POOLS)))
+    apply_args = argparse.Namespace(preset=nxt, all=None, role=None, agent=None, dry=args.dry)
+    cmd_apply(apply_args)
+
+
 def _parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
@@ -354,6 +387,10 @@ def _parser():
 
     p = sub.add_parser("presets", help="list built-in free, hybrid, and paid presets")
     p.set_defaults(fn=cmd_presets)
+
+    p = sub.add_parser("rotate", help="rotate across non-overlapping $0 free model pools when a daily cap is hit")
+    p.add_argument("--dry", action="store_true", help="preview rotation without writing files")
+    p.set_defaults(fn=cmd_rotate)
 
     p = sub.add_parser("apply", help="sync agent frontmatter models to the chosen config")
     p.add_argument("--preset", default=DEFAULT_PRESET, choices=list(PRESETS))
