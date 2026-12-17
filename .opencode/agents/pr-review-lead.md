@@ -288,7 +288,7 @@ This is **completely safe** even with uncommitted work on a different branch.
    - **Lines:** Total +/- changes
    - **Areas:** Identify affected modules (auth, users, teams, etc.)
    - **Risk:** Assess each area (🔴 high, 🟡 medium, 🟢 low)
-3. When the diff touches shared types, services, or auth boundaries, invoke `pr-review-scout` (in `PR-REVIEW mode`) to map callers and contracts at `refs/pr-review/pr/<n>`.
+3. When the diff touches shared types, services, or auth boundaries (`recommend: ... scout=yes` from `prepare`), invoke `pr-review-scout` to map deeper callers and contracts at `refs/pr-review/pr/<n>`. When `prepare` prints `scout=skip` (callers already auto-indexed inside `context.md`), skip launching `pr-review-scout` to save a subagent call.
 4. Output: Review plan with:
    - PR summary (link, author, files, lines)
    - Architecture context (modules, types, endpoints, schema)
@@ -372,9 +372,10 @@ subagent("pr-standards-reviewer-ref", {
 ```
 
 Each subagent:
-- Reads `context.md` in the run dir (centralized context)
-- Reads ONE standard file only
-- Reads diff.patch (available in run dir)
+- Reads `context.md` in the run dir (centralized context + pre-indexed symbol callers)
+- Reads its segregated `checklist-{func,sec,perf,ref}.md` (and greps ONE standard file when deeper detail is needed)
+- Reads `diff.patch` (each added line is already tagged `[L<n>]` with its exact right-side line number, avoiding extra file-read turns)
+- Launch only the specialists recommended by `prepare` (`recommend: fan-out -> ...`), or single-pass `standards-reviewer` when `recommend: single-pass`
 - Returns findings in format: `SEVERITY ID path:line -- issue -> fix`
 - NO posting, NO gh calls, NO editing
 

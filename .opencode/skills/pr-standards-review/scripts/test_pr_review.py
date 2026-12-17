@@ -105,9 +105,9 @@ diff --git a/package-lock.json b/package-lock.json
  context
 """
 
-    def test_context_lines_are_dropped(self):
+    def test_context_lines_are_dropped_and_added_lines_carry_exact_line_numbers(self):
         slim = pr_review.slim_patch(self.PATCH)
-        self.assertIn("+new\n+extra", slim)
+        self.assertIn("[L2] +new\n[L3] +extra", slim)
         self.assertNotIn("context one", slim)
         self.assertNotIn("context two", slim)
 
@@ -452,6 +452,26 @@ class LocalAndCompactChecklistTests(unittest.TestCase):
     def test_read_at_head_reads_working_tree_for_local_host(self):
         text = commands_impl.read_at_head({"host": "local"}, "README.md")
         self.assertTrue(len(text) > 0)
+
+    def test_extract_changed_symbols_and_routing_recommendation(self):
+        patch = (
+            "+++ b/src/users.ts\n"
+            "+export async function resolveUserAccount(id: string) {\n"
+            "+export interface AccountSummary {\n"
+        )
+        self.assertEqual(diff_impl.extract_changed_symbols(patch), ["resolveUserAccount", "AccountSummary"])
+        docs_only = diff_impl.recommend_review_mode(
+            [{"path": "docs/guide.md", "additions": 30, "deletions": 5}], {"docs"}
+        )
+        self.assertEqual(docs_only["mode"], "single-pass")
+        self.assertEqual(docs_only["specialists"], ["func", "sec"])
+        self.assertFalse(docs_only["scout_needed"])
+        high_risk = diff_impl.recommend_review_mode(
+            [{"path": "src/auth/guard.ts", "additions": 40, "deletions": 10}], {"api"}
+        )
+        self.assertEqual(high_risk["mode"], "fan-out")
+        self.assertTrue(high_risk["high_risk"])
+        self.assertTrue(high_risk["scout_needed"])
 
 
 if __name__ == "__main__":

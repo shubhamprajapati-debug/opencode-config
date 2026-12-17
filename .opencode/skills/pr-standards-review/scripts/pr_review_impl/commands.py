@@ -6,9 +6,9 @@ import shutil
 import sys
 import time
 from .api import poll_state, pr_meta, thread_fingerprint, threads, unresolved_ours
-from .checklist import CHECKLIST_NAME, build_checklist, checklist_files
+from .checklist import CHECKLIST_NAME, build_checklist, change_scopes, checklist_files
 from .common import Err, INLINE_MARKER, MARKER, MAX_WAIT, MIN_INTERVAL, gh_json, parallel, repo_root, sh
-from .diff import diff_for, fetch_head, parse_diff_lines, slim_patch, write_prepare
+from .diff import diff_for, fetch_head, parse_diff_lines, recommend_review_mode, slim_patch, write_prepare
 from .publish import write_changes
 from .state import load_pending, load_state, state_dir
 
@@ -37,7 +37,10 @@ def cmd_prepare(pr):
     if rows is None:
         print("checklist: %s not found; skipping the per-rule checklist" % CHECKLIST_NAME)
     else:
-        print("checklist: %d applicable rules -> %s (attest with `checklist --stdin`)" % (len(rows), checklist_files(pr)[2]))
+        print("checklist: %d applicable rules -> %s (+ checklist-{func,sec,perf,ref}.md)" % (len(rows), checklist_files(pr)[2]))
+    routing = recommend_review_mode(files, change_scopes([f.get("path") or "" for f in files]))
+    print("recommend: %s -> %s (scout=%s)" % (
+        routing["mode"], routing["agent"], "yes" if routing["scout_needed"] else "skip"))
 
 
 
@@ -269,5 +272,8 @@ def cmd_local():
     if rows is not None:
         print("checklist: %d applicable rules -> %s (+ checklist-{func,sec,perf,ref}.md)" % (
             len(rows), checklist_files(simulated_pr)[2]))
+    routing = recommend_review_mode(files, change_scopes([f.get("path") or "" for f in files]))
+    print("recommend: %s -> %s (scout=%s)" % (
+        routing["mode"], routing["agent"], "yes" if routing["scout_needed"] else "skip"))
     print("next: verify via `pr_review.py --local verify --stdin`, preview via `pr_review.py --local publish --stdin`")
     return simulated_pr
