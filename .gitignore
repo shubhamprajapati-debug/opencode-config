@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Node
+node_modules/
+package-lock.json
+
+# Logs & local harness reports
+.logs/
+*.log
+.harness-eval/
+.harness-health/
