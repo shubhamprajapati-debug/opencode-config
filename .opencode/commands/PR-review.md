@@ -5,7 +5,7 @@ agent: pr-review-lead
 
 PR: $ARGUMENTS
 
-Run the PR standards review loop end to end for this PR (or pass `--local` to review the local working tree and uncommitted diff offline via `pr_review.py --local` without posting to GitHub). With no argument it reviews the PR for the **current branch**; a branch name, PR number, `owner/repo#N`, PR link, or `--local` all work.
+Run the PR standards review loop end to end for this PR (load `pr-standards-review` and `review-core`; or pass `--local` to review the local working tree and uncommitted diff offline via `pr_review.py --local` without posting to GitHub). With no argument it reviews the PR for the **current branch**; a branch name, PR number, `owner/repo#N`, PR link, or `--local` all work.
 
 - `prepare` + scout (`pr-review-scout` on shared contracts/services/auth) → show review plan → review (4 parallel `pr-standards-reviewer-*` + `pr-standards-merger` for ≥400-line or high-risk diffs, or fast single-pass `standards-reviewer` for small low-risk diffs) → verify at `refs/pr-review/pr/<n>` → **preview findings and wait for my approval** → `publish --confirm` → `wait` for a new commit (delta re-review reusing specialist sessions) or author reply → re-review.
 
