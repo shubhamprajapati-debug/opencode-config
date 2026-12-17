@@ -141,8 +141,13 @@ class ParseFindingsTests(unittest.TestCase):
         self.assertEqual(findings[2]["line"], None)
         self.assertEqual(findings[2]["fix"], "")
 
-    def test_comments_and_blank_lines_are_ignored(self):
-        self.assertEqual(pr_review.parse_findings("# note\n\n"), [])
+    def test_comments_blank_lines_and_none_are_ignored(self):
+        self.assertEqual(pr_review.parse_findings("# note\n\nnone\n(none)\n"), [])
+
+    def test_nn_non_negotiable_prefix_is_accepted(self):
+        findings = pr_review.parse_findings("BLOCKER NN-1 src/api/x.ts:12 -- missing auth -> add guard\n")
+        self.assertEqual(findings[0]["id"], "NN-1")
+        self.assertEqual(pr_review.standard_file("NN-1"), "README.md")
 
     def test_id_needs_a_standards_prefix(self):
         with self.assertRaises(pr_review.Err):

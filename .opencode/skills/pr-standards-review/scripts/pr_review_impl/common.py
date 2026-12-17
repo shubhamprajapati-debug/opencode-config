@@ -17,19 +17,16 @@ SEVERITY_ORDER = ["BLOCKER", "MAJOR", "MINOR", "NIT"]
 
 
 
-STANDARD_PREFIXES = ("FUNC", "SEC", "PERF", "REF")
-
-
+STANDARD_PREFIXES = ("FUNC", "SEC", "PERF", "REF", "NN")
 
 SEV_EMOJI = {"BLOCKER": "🔴", "MAJOR": "🟠", "MINOR": "🟡", "NIT": "💡"}
-
-
 
 STANDARD_FILES = {
     "FUNC": "01-functional.md",
     "SEC": "02-security.md",
     "PERF": "03-performance.md",
     "REF": "04-refactor.md",
+    "NN": "README.md",
 }
 
 

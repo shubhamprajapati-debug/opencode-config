@@ -13,7 +13,7 @@ def parse_findings(text):
     findings = []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
-        if not line or line.startswith("#"):
+        if not line or line.startswith("#") or line.lower() in ("none", "none.", "(none)"):
             continue
         m = FINDING_RE.match(line)
         if not m:
@@ -23,7 +23,7 @@ def parse_findings(text):
             )
         sev, sid, path, lineno, rest = m.groups()
         if not sid.startswith(STANDARD_PREFIXES):
-            raise Err("line %d: ID %r must start with FUNC, SEC, PERF or REF" % (no, sid))
+            raise Err("line %d: ID %r must start with FUNC, SEC, PERF, REF or NN" % (no, sid))
         issue, sep, fix = rest.partition(" -> ")
         issue = issue.strip()
         fix = fix.strip() if sep else ""
